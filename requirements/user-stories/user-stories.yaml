@@ -1,0 +1,554 @@
+title: Historias de Usuario — Technical Assessment Platform
+version: "1.0"
+
+releases:
+  - id: R1
+    name: "Release 1: MVP funcional"
+    groups:
+      - name: Autenticación
+        stories:
+          - id: HU-R1-001
+            role: Como usuario de la plataforma (administrador o candidato)
+            want: Quiero iniciar sesión con mi correo y contraseña
+            reason: Para acceder a las funcionalidades correspondientes a mi rol
+            scenarios:
+              - name: Inicio de sesión exitoso
+                given: Dado que el usuario tiene una cuenta activa
+                when: Cuando ingresa su correo y contraseña correctos y confirma
+                then: Entonces el sistema lo autentica y lo dirige a la pantalla inicial de su rol
+              - name: Credenciales inválidas
+                given: Dado que el usuario se encuentra en la pantalla de inicio de sesión
+                when: Cuando ingresa un correo o una contraseña incorrectos
+                then: Entonces el sistema informa que las credenciales son inválidas sin indicar cuál de los dos datos es incorrecto
+              - name: Campos obligatorios
+                given: Dado que el usuario se encuentra en la pantalla de inicio de sesión
+                when: Cuando intenta ingresar sin diligenciar el correo o la contraseña
+                then: Entonces el sistema informa las validaciones correspondientes e impide el envío
+              - name: Sesión expirada
+                given: Dado que el usuario tiene una sesión cuyo tiempo de vigencia terminó
+                when: Cuando intenta realizar una acción en la plataforma
+                then: Entonces el sistema cierra la sesión, lo dirige al inicio de sesión e informa que la sesión expiró
+              - name: Acceso no autorizado por rol
+                given: Dado que un candidato tiene una sesión activa
+                when: Cuando intenta acceder a una funcionalidad de administración
+                then: Entonces el sistema niega el acceso e informa que no cuenta con permisos
+
+          - id: HU-R1-002
+            role: Como usuario de la plataforma (administrador o candidato)
+            want: Quiero cerrar mi sesión
+            reason: Para evitar que otra persona use mi cuenta desde el mismo equipo
+            scenarios:
+              - name: Cierre de sesión
+                given: Dado que el usuario tiene una sesión activa
+                when: Cuando selecciona la opción de cerrar sesión
+                then: Entonces el sistema finaliza la sesión y lo dirige a la pantalla de inicio de sesión
+              - name: Acceso posterior al cierre
+                given: Dado que el usuario cerró su sesión
+                when: Cuando intenta acceder a una pantalla protegida
+                then: Entonces el sistema lo dirige a la pantalla de inicio de sesión
+
+      - name: Administración de evaluaciones
+        stories:
+          - id: HU-R1-003
+            role: Como administrador
+            want: Quiero crear cuentas para los candidatos
+            reason: Para que puedan acceder a las evaluaciones que les asigne
+            scenarios:
+              - name: Creación de candidato
+                given: Dado que el administrador se encuentra en la funcionalidad de creación de candidatos
+                when: Cuando registra el nombre, el correo y una contraseña inicial y confirma
+                then: Entonces el sistema crea la cuenta con el rol de candidato
+              - name: Campos obligatorios
+                given: Dado que el administrador está diligenciando el formulario de creación de candidato
+                when: Cuando omite uno o más campos obligatorios
+                then: Entonces el sistema informa las validaciones correspondientes e impide la creación
+              - name: Correo duplicado
+                given: Dado que ya existe un usuario registrado con el correo ingresado
+                when: Cuando el administrador intenta crear la cuenta
+                then: Entonces el sistema informa que el correo ya se encuentra registrado e impide la creación
+              - name: Formato de datos inválido
+                given: Dado que el administrador está diligenciando el formulario de creación de candidato
+                when: Cuando ingresa un correo con formato inválido o una contraseña que no cumple la política mínima
+                then: Entonces el sistema informa el error correspondiente e impide la creación
+
+          - id: HU-R1-004
+            role: Como administrador
+            want: Quiero crear assessments con su información básica
+            reason: Para estructurar las evaluaciones técnicas que presentarán los candidatos
+            scenarios:
+              - name: Creación de assessment
+                given: Dado que el administrador se encuentra en la funcionalidad de creación de assessments
+                when: Cuando registra el nombre, la descripción, el tiempo límite en minutos y la cantidad de preguntas y confirma
+                then: Entonces el sistema crea el assessment y lo deja disponible para registrar sus preguntas
+              - name: Campos obligatorios
+                given: Dado que el administrador está diligenciando el formulario de creación de assessment
+                when: Cuando omite uno o más campos obligatorios
+                then: Entonces el sistema informa las validaciones correspondientes e impide la creación
+              - name: Valores numéricos inválidos
+                given: Dado que el administrador está diligenciando el formulario de creación de assessment
+                when: Cuando ingresa un tiempo límite o una cantidad de preguntas menor o igual a cero
+                then: Entonces el sistema informa el error correspondiente e impide la creación
+              - name: Listado de assessments
+                given: Dado que existen assessments registrados
+                when: Cuando el administrador ingresa a la sección de assessments
+                then: Entonces el sistema muestra cada assessment con su nombre, tiempo límite, cantidad de preguntas definida y cantidad de preguntas registradas
+
+          - id: HU-R1-005
+            role: Como administrador
+            want: Quiero registrar preguntas de programación dentro de un assessment
+            reason: Para evaluar las habilidades técnicas de los candidatos
+            scenarios:
+              - name: Creación de pregunta
+                given: Dado que existe un assessment con preguntas pendientes por registrar
+                when: Cuando el administrador registra el título, la descripción, los lenguajes permitidos y el puntaje y confirma
+                then: Entonces el sistema crea la pregunta asociada al assessment
+              - name: Campos obligatorios
+                given: Dado que el administrador está diligenciando el formulario de creación de pregunta
+                when: Cuando omite uno o más campos obligatorios o no selecciona ningún lenguaje
+                then: Entonces el sistema informa las validaciones correspondientes e impide la creación
+              - name: Puntaje inválido
+                given: Dado que el administrador está diligenciando el formulario de creación de pregunta
+                when: Cuando ingresa un puntaje menor o igual a cero
+                then: Entonces el sistema informa el error correspondiente e impide la creación
+              - name: Límite de preguntas
+                given: Dado que el assessment ya tiene registrada la cantidad de preguntas definida
+                when: Cuando el administrador intenta agregar otra pregunta
+                then: Entonces el sistema informa que se alcanzó la cantidad definida e impide la creación
+
+          - id: HU-R1-006
+            role: Como administrador
+            want: Quiero configurar los casos de prueba de cada pregunta con su entrada y salida esperada
+            reason: Para que la calificación de las respuestas sea automática y objetiva
+            scenarios:
+              - name: Registro de caso de prueba
+                given: Dado que existe una pregunta registrada
+                when: Cuando el administrador registra la entrada y la salida esperada de un caso y confirma
+                then: Entonces el sistema asocia el caso de prueba a la pregunta
+              - name: Caso de prueba oculto
+                given: Dado que el administrador marca un caso de prueba como oculto
+                when: Cuando un candidato consulta la pregunta
+                then: Entonces el sistema no le muestra la entrada ni la salida esperada de ese caso
+              - name: Salida esperada obligatoria
+                given: Dado que el administrador está registrando un caso de prueba
+                when: Cuando intenta guardarlo sin salida esperada
+                then: Entonces el sistema informa la validación correspondiente e impide el registro
+              - name: Casos mínimos por pregunta
+                given: Dado que una pregunta no tiene al menos un caso de prueba visible y uno oculto
+                when: Cuando el administrador consulta el detalle del assessment
+                then: Entonces el sistema identifica la pregunta como incompleta
+
+          - id: HU-R1-007
+            role: Como administrador
+            want: Quiero asignar assessments a los candidatos
+            reason: Para controlar qué evaluaciones presenta cada candidato
+            scenarios:
+              - name: Asignación exitosa
+                given: Dado que existe un assessment completo y un candidato registrado
+                when: Cuando el administrador asigna el assessment al candidato
+                then: Entonces el sistema registra la asignación y el assessment aparece en el listado del candidato con estado Pendiente
+              - name: Asignación duplicada
+                given: Dado que el assessment ya fue asignado al candidato
+                when: Cuando el administrador intenta asignarlo nuevamente
+                then: Entonces el sistema informa que la asignación ya existe e impide duplicarla
+              - name: Assessment incompleto
+                given: Dado que el assessment tiene menos preguntas registradas que las definidas o alguna pregunta incompleta
+                when: Cuando el administrador intenta asignarlo
+                then: Entonces el sistema informa qué falta completar e impide la asignación
+
+      - name: Presentación de evaluaciones
+        stories:
+          - id: HU-R1-008
+            role: Como candidato
+            want: Quiero ver el listado de assessments que tengo asignados
+            reason: Para seleccionar la evaluación que voy a presentar
+            scenarios:
+              - name: Listado de assessments asignados
+                given: Dado que el candidato tiene assessments asignados
+                when: Cuando ingresa a la plataforma
+                then: Entonces el sistema muestra cada assessment con su nombre, descripción, tiempo límite, cantidad de preguntas y estado (Pendiente, En curso o Finalizado)
+              - name: Sin assessments asignados
+                given: Dado que el candidato no tiene assessments asignados
+                when: Cuando ingresa a la plataforma
+                then: Entonces el sistema muestra un mensaje indicando que no tiene evaluaciones asignadas
+              - name: Solo assessments propios
+                given: Dado que existen assessments asignados a otros candidatos
+                when: Cuando el candidato consulta su listado
+                then: Entonces el sistema muestra únicamente los assessments asignados a él
+
+          - id: HU-R1-009
+            role: Como candidato
+            want: Quiero iniciar un assessment y ver su detalle
+            reason: Para conocer mi avance mientras resuelvo la evaluación
+            scenarios:
+              - name: Inicio del assessment
+                given: Dado que el candidato tiene un assessment en estado Pendiente
+                when: Cuando selecciona la opción de iniciarlo
+                then: Entonces el sistema registra la hora de inicio, cambia el estado a En curso y muestra el tiempo restante, las preguntas con su estado y el puntaje acumulado
+              - name: Reanudación del assessment
+                given: Dado que el candidato tiene un assessment En curso
+                when: Cuando vuelve a ingresar al assessment
+                then: Entonces el sistema muestra el tiempo restante calculado desde la hora de inicio, sin reiniciar el temporizador
+              - name: Estado de las preguntas
+                given: Dado que el candidato se encuentra en el detalle del assessment
+                when: Cuando consulta las preguntas
+                then: Entonces el sistema indica para cada una si está Sin responder o Respondida y el puntaje obtenido
+              - name: Assessment finalizado
+                given: Dado que el assessment se encuentra Finalizado
+                when: Cuando el candidato lo selecciona
+                then: Entonces el sistema no permite resolverlo y lo dirige a sus resultados
+
+          - id: HU-R1-010
+            role: Como candidato
+            want: Quiero ver el tiempo restante del assessment
+            reason: Para administrar mi tiempo mientras resuelvo las preguntas
+            scenarios:
+              - name: Cuenta regresiva
+                given: Dado que el candidato tiene un assessment En curso
+                when: Cuando se encuentra en el detalle o en el editor de una pregunta
+                then: Entonces el sistema muestra la cuenta regresiva del tiempo restante
+              - name: Tiempo agotado
+                given: Dado que el candidato tiene un assessment En curso
+                when: Cuando el tiempo restante llega a cero
+                then: Entonces el sistema finaliza el assessment automáticamente, conserva las respuestas enviadas y lo dirige a sus resultados
+              - name: Acciones fuera de tiempo
+                given: Dado que el tiempo del assessment se agotó
+                when: Cuando se intenta ejecutar o enviar código para alguna de sus preguntas
+                then: Entonces el sistema rechaza la acción e informa que el tiempo terminó
+
+          - id: HU-R1-011
+            role: Como candidato
+            want: Quiero escribir y ejecutar mi código en un editor web
+            reason: Para validar mi solución con los casos de prueba visibles antes de enviarla
+            scenarios:
+              - name: Selección de lenguaje
+                given: Dado que el candidato abre una pregunta
+                when: Cuando despliega el selector de lenguaje
+                then: Entonces el sistema muestra únicamente los lenguajes permitidos para la pregunta y carga una plantilla inicial del lenguaje elegido
+              - name: Ejecución exitosa
+                given: Dado que el candidato escribió una solución que compila
+                when: Cuando selecciona la opción de ejecutar
+                then: Entonces el sistema informa compilación exitosa y muestra por cada caso visible la entrada, la salida esperada, la salida obtenida y si fue exitoso, sin afectar el puntaje
+              - name: Error de compilación
+                given: Dado que el código del candidato tiene un error de sintaxis o de compilación
+                when: Cuando selecciona la opción de ejecutar
+                then: Entonces el sistema muestra "Error de compilación" con el mensaje y la línea del error
+              - name: Error en tiempo de ejecución
+                given: Dado que el código del candidato compila pero falla al ejecutarse
+                when: Cuando selecciona la opción de ejecutar
+                then: Entonces el sistema muestra el error generado por la ejecución
+              - name: Tiempo de ejecución excedido
+                given: Dado que el código del candidato no termina, por ejemplo por un ciclo infinito
+                when: Cuando supera el tiempo máximo de ejecución
+                then: Entonces el sistema detiene la ejecución e informa que se excedió el tiempo permitido
+              - name: Código vacío
+                given: Dado que el editor no contiene código
+                when: Cuando el candidato intenta ejecutar
+                then: Entonces el sistema informa que debe escribir una solución e impide la ejecución
+
+          - id: HU-R1-012
+            role: Como candidato
+            want: Quiero enviar mi respuesta a una pregunta
+            reason: Para que sea calificada automáticamente con todos sus casos de prueba
+            scenarios:
+              - name: Envío y calificación
+                given: Dado que el candidato tiene una solución en el editor
+                when: Cuando selecciona la opción de enviar
+                then: Entonces el sistema ejecuta los casos visibles y ocultos, muestra los casos ejecutados, exitosos y fallidos con el porcentaje obtenido, y actualiza el puntaje acumulado
+              - name: Resultado de casos ocultos
+                given: Dado que la pregunta tiene casos de prueba ocultos
+                when: Cuando el sistema muestra el resultado del envío
+                then: Entonces informa cuántos casos ocultos fueron exitosos sin mostrar su entrada ni su salida esperada
+              - name: Reenvío de respuesta
+                given: Dado que el candidato ya envió una respuesta para la pregunta
+                when: Cuando envía una nueva respuesta
+                then: Entonces el sistema la califica y conserva el último envío como respuesta de la pregunta
+              - name: Envío con error de compilación
+                given: Dado que el código enviado tiene un error de compilación
+                when: Cuando el candidato envía la respuesta
+                then: Entonces el sistema registra el envío con 0% de casos exitosos y muestra el error de compilación
+
+          - id: HU-R1-013
+            role: Como administrador
+            want: Quiero que las respuestas se califiquen automáticamente en un entorno aislado
+            reason: Para obtener resultados objetivos sin comprometer la seguridad de la plataforma
+            scenarios:
+              - name: Validación de la salida
+                given: Dado que el código del candidato se ejecutó para un caso de prueba
+                when: Cuando el sistema compara la salida obtenida con la esperada
+                then: Entonces considera el caso exitoso si coinciden, ignorando los espacios en blanco al inicio y al final
+              - name: Cálculo del puntaje
+                given: Dado que una pregunta tiene 5 casos de prueba y la respuesta aprueba 4
+                when: Cuando el sistema califica el envío
+                then: Entonces asigna 80% de los casos y el puntaje proporcional al puntaje de la pregunta
+              - name: Aislamiento de la ejecución
+                given: Dado que el código enviado intenta acceder a la red o a archivos del servidor
+                when: Cuando el sistema lo ejecuta
+                then: Entonces la acción falla dentro del entorno aislado sin afectar la plataforma ni a otros candidatos
+              - name: Consumo de recursos excedido
+                given: Dado que el código enviado consume más memoria de la permitida
+                when: Cuando el sistema lo ejecuta
+                then: Entonces detiene la ejecución e informa que se excedió el límite de recursos
+
+          - id: HU-R1-014
+            role: Como candidato
+            want: Quiero finalizar el assessment cuando termine de resolverlo
+            reason: Para registrar mis respuestas como definitivas y conocer mi resultado
+            scenarios:
+              - name: Finalización manual
+                given: Dado que el candidato tiene un assessment En curso
+                when: Cuando selecciona la opción de finalizar y confirma
+                then: Entonces el sistema cambia el estado a Finalizado, registra la hora de finalización y lo dirige a sus resultados
+              - name: Preguntas sin responder
+                given: Dado que el assessment tiene preguntas sin respuesta enviada
+                when: Cuando el candidato intenta finalizarlo
+                then: Entonces el sistema le indica cuántas preguntas no ha respondido y solicita confirmación; si confirma, esas preguntas obtienen puntaje cero
+              - name: Assessment no modificable
+                given: Dado que el assessment fue finalizado
+                when: Cuando se intenta ejecutar o enviar código para alguna de sus preguntas
+                then: Entonces el sistema rechaza la acción
+
+          - id: HU-R1-015
+            role: Como candidato
+            want: Quiero ver los resultados del assessment finalizado
+            reason: Para conocer mi desempeño en la evaluación
+            scenarios:
+              - name: Resumen de resultados
+                given: Dado que el candidato finalizó un assessment
+                when: Cuando ingresa a sus resultados
+                then: Entonces el sistema muestra el puntaje obtenido sobre el puntaje máximo, las preguntas correctas e incorrectas y el tiempo consumido
+              - name: Criterio de pregunta correcta
+                given: Dado que el sistema calcula las preguntas correctas e incorrectas
+                when: Cuando presenta el resumen
+                then: Entonces considera correcta la pregunta cuyo último envío aprobó todos los casos de prueba e incorrecta cualquier otra, incluidas las no respondidas
+              - name: Detalle por pregunta
+                given: Dado que el candidato se encuentra en sus resultados
+                when: Cuando consulta el detalle
+                then: Entonces el sistema muestra para cada pregunta los casos exitosos sobre el total y el puntaje obtenido
+
+  - id: R2
+    name: "Release 2: Gestión completa y trazabilidad"
+    groups:
+      - name: Administración de evaluaciones
+        stories:
+          - id: HU-R2-001
+            role: Como administrador
+            want: Quiero editar la información de un assessment
+            reason: Para corregir o actualizar una evaluación sin tener que crearla de nuevo
+            scenarios:
+              - name: Edición de assessment
+                given: Dado que existe un assessment sin envíos registrados
+                when: Cuando el administrador modifica su información y guarda los cambios
+                then: Entonces el sistema actualiza el assessment correctamente
+              - name: Validación de datos
+                given: Dado que el administrador está editando un assessment
+                when: Cuando omite un campo obligatorio o ingresa un valor numérico menor o igual a cero
+                then: Entonces el sistema informa las validaciones correspondientes e impide guardar
+              - name: Cantidad de preguntas inferior a las registradas
+                given: Dado que el assessment tiene preguntas registradas
+                when: Cuando el administrador define una cantidad de preguntas menor a las ya registradas
+                then: Entonces el sistema informa la inconsistencia e impide guardar
+              - name: Assessment con envíos
+                given: Dado que algún candidato ya envió respuestas en el assessment
+                when: Cuando el administrador intenta modificar el tiempo límite o la cantidad de preguntas
+                then: Entonces el sistema impide el cambio y solo permite editar el nombre y la descripción
+
+          - id: HU-R2-002
+            role: Como administrador
+            want: Quiero eliminar o desactivar assessments
+            reason: Para mantener actualizada la oferta de evaluaciones sin perder resultados de candidatos
+            scenarios:
+              - name: Eliminación de assessment
+                given: Dado que existe un assessment sin envíos registrados
+                when: Cuando el administrador confirma su eliminación
+                then: Entonces el sistema elimina el assessment junto con sus preguntas, casos de prueba y asignaciones
+              - name: Desactivación de assessment con envíos
+                given: Dado que el assessment tiene envíos registrados
+                when: Cuando el administrador intenta eliminarlo
+                then: Entonces el sistema informa que no puede eliminarse, ofrece desactivarlo y conserva los resultados existentes
+              - name: Assessment desactivado
+                given: Dado que el assessment está desactivado
+                when: Cuando el administrador intenta asignarlo a un candidato
+                then: Entonces el sistema impide la asignación e informa que el assessment está inactivo
+              - name: Asignaciones pendientes de un assessment desactivado
+                given: Dado que un candidato tiene asignado un assessment desactivado que no ha iniciado
+                when: Cuando consulta su listado de assessments
+                then: Entonces el sistema no le muestra ese assessment
+
+          - id: HU-R2-003
+            role: Como administrador
+            want: Quiero editar y eliminar preguntas y sus casos de prueba
+            reason: Para corregir errores en los enunciados o en los criterios de calificación
+            scenarios:
+              - name: Edición de pregunta
+                given: Dado que existe una pregunta en un assessment sin envíos
+                when: Cuando el administrador modifica su información y guarda los cambios
+                then: Entonces el sistema actualiza la pregunta correctamente
+              - name: Edición de casos de prueba
+                given: Dado que existe una pregunta en un assessment sin envíos
+                when: Cuando el administrador agrega, modifica o elimina sus casos de prueba
+                then: Entonces el sistema actualiza los casos de prueba de la pregunta
+              - name: Eliminación de pregunta
+                given: Dado que existe una pregunta en un assessment sin envíos
+                when: Cuando el administrador confirma su eliminación
+                then: Entonces el sistema elimina la pregunta junto con sus casos de prueba
+              - name: Pregunta en assessment con envíos
+                given: Dado que el assessment de la pregunta tiene envíos registrados
+                when: Cuando el administrador intenta modificar o eliminar la pregunta o sus casos de prueba
+                then: Entonces el sistema impide la acción para no alterar resultados ya calificados
+
+          - id: HU-R2-004
+            role: Como administrador
+            want: Quiero consultar el listado de candidatos
+            reason: Para conocer quiénes tienen acceso a la plataforma y qué evaluaciones tienen asignadas
+            scenarios:
+              - name: Listado de candidatos
+                given: Dado que existen candidatos registrados
+                when: Cuando el administrador ingresa a la sección de candidatos
+                then: Entonces el sistema muestra cada candidato con su nombre, correo, estado y cantidad de assessments asignados
+              - name: Búsqueda de candidatos
+                given: Dado que el administrador se encuentra en el listado de candidatos
+                when: Cuando busca por nombre o correo
+                then: Entonces el sistema muestra únicamente los candidatos que coinciden
+              - name: Búsqueda sin resultados
+                given: Dado que ningún candidato coincide con el término ingresado
+                when: Cuando el administrador realiza la búsqueda
+                then: Entonces el sistema muestra un mensaje indicando que no se encontraron candidatos
+
+          - id: HU-R2-005
+            role: Como administrador
+            want: Quiero desactivar y reactivar cuentas de candidatos
+            reason: Para controlar el acceso a la plataforma sin perder el historial de evaluaciones
+            scenarios:
+              - name: Desactivación de candidato
+                given: Dado que existe un candidato activo
+                when: Cuando el administrador lo desactiva
+                then: Entonces el sistema cambia su estado a inactivo y conserva sus asignaciones y resultados
+              - name: Inicio de sesión con cuenta inactiva
+                given: Dado que la cuenta del candidato está inactiva
+                when: Cuando el candidato intenta iniciar sesión
+                then: Entonces el sistema informa que la cuenta está inactiva e impide el acceso
+              - name: Reactivación de candidato
+                given: Dado que existe un candidato inactivo
+                when: Cuando el administrador lo reactiva
+                then: Entonces el sistema permite que el candidato vuelva a iniciar sesión
+
+      - name: Trazabilidad
+        stories:
+          - id: HU-R2-006
+            role: Como administrador
+            want: Quiero consultar los resultados de los candidatos
+            reason: Para tomar decisiones de selección con información objetiva y trazable
+            scenarios:
+              - name: Listado de resultados
+                given: Dado que existen assessments presentados por candidatos
+                when: Cuando el administrador ingresa a la sección de resultados
+                then: Entonces el sistema muestra por cada asignación el candidato, el assessment, el estado, el puntaje obtenido, el tiempo consumido y la fecha de finalización
+              - name: Filtro de resultados
+                given: Dado que el administrador se encuentra en la sección de resultados
+                when: Cuando filtra por assessment o por candidato
+                then: Entonces el sistema muestra únicamente los resultados que coinciden con el filtro
+              - name: Detalle por pregunta
+                given: Dado que el administrador selecciona un resultado
+                when: Cuando consulta su detalle
+                then: Entonces el sistema muestra para cada pregunta el lenguaje utilizado, los casos exitosos sobre el total y el puntaje obtenido
+              - name: Sin resultados
+                given: Dado que ningún candidato ha presentado assessments
+                when: Cuando el administrador ingresa a la sección de resultados
+                then: Entonces el sistema muestra un mensaje indicando que aún no hay resultados
+
+          - id: HU-R2-007
+            role: Como administrador
+            want: Quiero ver el código que envió un candidato
+            reason: Para revisar la calidad de la solución además del puntaje obtenido
+            scenarios:
+              - name: Código calificado
+                given: Dado que el administrador consulta el detalle de una pregunta respondida
+                when: Cuando selecciona la opción de ver código
+                then: Entonces el sistema muestra el código del envío calificado con su lenguaje, fecha y resultado por caso de prueba
+              - name: Historial de envíos
+                given: Dado que el candidato envió varias respuestas a la misma pregunta
+                when: Cuando el administrador consulta el historial de envíos
+                then: Entonces el sistema lista todos los envíos con su fecha y resultado e identifica el envío calificado
+              - name: Pregunta sin envíos
+                given: Dado que el candidato no envió respuesta a la pregunta
+                when: Cuando el administrador consulta su detalle
+                then: Entonces el sistema indica que la pregunta no tiene envíos
+
+  - id: R3
+    name: "Release 3: Lenguajes plus"
+    groups:
+      - name: Lenguajes adicionales
+        stories:
+          - id: HU-R3-001
+            role: Como administrador
+            want: Quiero habilitar TypeScript y COBOL como lenguajes permitidos en las preguntas
+            reason: Para evaluar candidatos en un rango más amplio de tecnologías
+            scenarios:
+              - name: Habilitación de lenguajes
+                given: Dado que el administrador está creando o editando una pregunta
+                when: Cuando despliega los lenguajes permitidos
+                then: Entonces el sistema ofrece TypeScript y COBOL además de Java, JavaScript (Node.js) y Python
+              - name: Lenguajes visibles para el candidato
+                given: Dado que una pregunta permite TypeScript o COBOL
+                when: Cuando el candidato abre la pregunta
+                then: Entonces el sistema incluye esos lenguajes en el selector
+
+          - id: HU-R3-002
+            role: Como candidato
+            want: Quiero resolver ejercicios en TypeScript
+            reason: Para demostrar mis habilidades en el lenguaje que domino
+            scenarios:
+              - name: Ejecución en TypeScript
+                given: Dado que el candidato seleccionó TypeScript y escribió una solución válida
+                when: Cuando ejecuta el código
+                then: Entonces el sistema carga la plantilla del lenguaje, compila, ejecuta los casos visibles y muestra los resultados
+              - name: Error de tipos o de compilación
+                given: Dado que el código TypeScript tiene un error de tipos o de sintaxis
+                when: Cuando el candidato ejecuta el código
+                then: Entonces el sistema muestra "Error de compilación" con el mensaje y la línea del error
+              - name: Calificación en TypeScript
+                given: Dado que el candidato envía una respuesta en TypeScript
+                when: Cuando el sistema la califica
+                then: Entonces aplica los mismos casos de prueba y reglas de calificación que en los demás lenguajes
+
+          - id: HU-R3-003
+            role: Como candidato
+            want: Quiero resolver ejercicios en COBOL
+            reason: Para demostrar mis habilidades en sistemas core que usan este lenguaje
+            scenarios:
+              - name: Ejecución en COBOL
+                given: Dado que el candidato seleccionó COBOL y escribió un programa válido
+                when: Cuando ejecuta el código
+                then: Entonces el sistema carga la plantilla del lenguaje, compila, ejecuta los casos visibles y muestra los resultados
+              - name: Error de compilación
+                given: Dado que el programa COBOL tiene un error de sintaxis
+                when: Cuando el candidato ejecuta el código
+                then: Entonces el sistema muestra "Error de compilación" con el mensaje y la línea del error
+              - name: Entrada y salida estándar
+                given: Dado que un caso de prueba tiene datos de entrada
+                when: Cuando el programa los lee con ACCEPT y escribe el resultado con DISPLAY
+                then: Entonces el sistema compara la salida obtenida con la salida esperada del caso
+
+business_rules:
+  - id: RN-001
+    text: La contraseña de un usuario debe tener al menos 8 caracteres.
+  - id: RN-002
+    text: Cada pregunta debe tener al menos un caso de prueba visible y uno oculto.
+  - id: RN-003
+    text: Si el candidato envía varias respuestas a la misma pregunta, se califica el último envío.
+  - id: RN-004
+    text: La salida obtenida se compara con la salida esperada ignorando los espacios en blanco al inicio y al final.
+  - id: RN-005
+    text: Una pregunta se considera correcta cuando su último envío aprueba todos los casos de prueba. El puntaje de la pregunta es proporcional a los casos aprobados.
+  - id: RN-006
+    text: El tiempo del assessment se calcula en el servidor a partir de la hora de inicio registrada.
+  - id: RN-007
+    text: Una pregunta puede permitir uno o varios lenguajes. Release 1 soporta Java, JavaScript (Node.js) y Python; Release 3 agrega TypeScript y COBOL.
+  - id: RN-008
+    text: Un assessment con envíos registrados no puede eliminarse; se desactiva y sus resultados se conservan.
+  - id: RN-009
+    text: En un assessment con envíos registrados solo pueden modificarse el nombre y la descripción. Sus preguntas y casos de prueba no pueden modificarse ni eliminarse.
+  - id: RN-010
+    text: Un candidato inactivo no puede iniciar sesión. Sus asignaciones y resultados se conservan.
+  - id: RN-011
+    text: Todos los envíos de un candidato quedan registrados, aunque solo se califica el último.
