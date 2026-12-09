@@ -7,20 +7,28 @@ import {
   credencialesAdmin,
   elegirLenguaje,
   ejecutarHasta,
+  enviarHasta,
   ingresar,
   marcarOculto,
   prepararRecorrido,
+  ritmoRapido,
 } from './soporte';
 
 /**
  * Demo de la presentación, contra la app de Docker en http://127.0.0.1:4300.
- * Dura cerca de 2 minutos y medio. Unos 70 s son pausas para hablar.
+ * Dura cerca de 2 minutos y medio. Unos 35 s son pausas para hablar.
  * Entre ellas cada clic se queda 0,8 s, y cada cambio de pantalla 1 s,
- * para que se vea dónde cae. No corre con `npm run evidencia`.
+ * para que se vea dónde cae. Al crear la pregunta el mouse va más rápido
+ * y recorre cada lenguaje, su plantilla, el caso visible, el caso oculto
+ * y las acciones de la lista. En el examen solo se ejecuta Python.
+ * Luego el candidato ve sus resultados y el administrador abre el listado
+ * general, el detalle y el código enviado.
+ * No corre con `npm run evidencia`.
  * Se lanza con `npm run demo`, con KATA_ADMIN_CORREO y KATA_ADMIN_CLAVE en el entorno.
- * Al terminar borra la evaluación. La plataforma no deja borrar un candidato:
- * lo deja inactivo y el correo cambia en cada corrida, así se puede repetir.
- * No envía la respuesta: un envío impediría borrar la evaluación.
+ * Al final envía la solución correcta, para que la pregunta pase a Respondida
+ * y el puntaje deje de estar en cero. Un envío impide borrar la evaluación:
+ * queda inactiva. El candidato también queda inactivo y el correo cambia
+ * en cada corrida, así se puede repetir.
  */
 
 const PENDIENTE = join(process.cwd(), '.demo-pendiente.json');
@@ -54,7 +62,7 @@ test('demo de la presentación', async ({ page }) => {
     await expect(page).toHaveURL(/\/administracion$/);
     tokenAdmin = await tokenDe(page);
     await limpiarPendiente(page, tokenAdmin);
-    await hablar(page, 8, 'El administrador ya entró. Desde aquí se administran las evaluaciones.');
+    await hablar(page, 3, 'El administrador ya entró. Desde aquí se administran las evaluaciones.');
 
     await page.goto('/administracion/candidatos/nuevo');
     await page.locator('#nombre').fill('Candidato demo');
@@ -65,7 +73,7 @@ test('demo de la presentación', async ({ page }) => {
     await expect(page.getByText(correo)).toBeVisible();
     pendiente.idCandidato = await idCandidato(page, correo);
     guardarPendiente(pendiente);
-    await hablar(page, 6, 'El candidato quedó registrado. Cada demo usa un correo nuevo.');
+    await hablar(page, 3, 'El candidato quedó registrado. Cada demo usa un correo nuevo.');
 
     await page.goto('/administracion/assessments/nuevo');
     const descartar = page.getByRole('button', { name: 'Descartar borrador' });
@@ -80,22 +88,18 @@ test('demo de la presentación', async ({ page }) => {
     await page.locator('#pregunta-titulo').fill('Suma');
     await page.locator('#pregunta-descripcion').fill('Lee dos enteros y escribe su suma.');
     await page.locator('#pregunta-puntaje').fill('20');
-    await page.locator('#lenguaje-3').click();
-    await page.getByRole('button', { name: 'Caso visible' }).click();
-    await page.getByRole('textbox', { name: 'Entrada del caso 1' }).fill('2 3');
-    await page.getByRole('textbox', { name: 'Salida esperada del caso 1' }).fill('5');
-    await page.getByRole('button', { name: 'Agregar caso' }).click();
-    await page.getByRole('textbox', { name: 'Entrada del caso 2' }).fill('10 20');
-    await page.getByRole('textbox', { name: 'Salida esperada del caso 2' }).fill('30');
-    await marcarOculto(page, 1);
-    await expect(page.getByText('La pregunta está completa.')).toBeVisible();
+    await ritmoRapido(() => recorrerOpciones(page));
     await irARevision(page);
     await expect(page.getByText('Todo listo para guardar.')).toBeVisible();
     await page.getByRole('button', { name: 'Guardar assessment' }).click();
     await expect(page.getByRole('heading', { name: 'Assessment creado' })).toBeVisible();
     pendiente.idAssessment = await idAssessment(page, nombre);
     guardarPendiente(pendiente);
-    await hablar(page, 12, 'La evaluación quedó completa: una pregunta, un caso visible y uno oculto, 30 minutos.');
+    await hablar(
+      page,
+      4,
+      'La evaluación quedó completa. La pregunta ofrece Java, JavaScript y Python; en el examen solo se corre Python.',
+    );
 
     await page.getByRole('link', { name: 'Asignar a candidatos' }).click();
     await page.locator('#busqueda-candidatos').fill(correo);
@@ -106,7 +110,7 @@ test('demo de la presentación', async ({ page }) => {
     await expect(
       page.getByText('Assessment asignado. Queda en estado Pendiente para los candidatos seleccionados.'),
     ).toBeVisible();
-    await hablar(page, 8, 'Quedó asignada. El candidato la ve en Pendiente hasta que la inicia.');
+    await hablar(page, 3, 'Quedó asignada. El candidato la ve en Pendiente hasta que la inicia.');
 
     await cerrarSesion(page);
     await ingresar(page, correo, clave);
@@ -117,21 +121,138 @@ test('demo de la presentación', async ({ page }) => {
       .check();
     await page.getByRole('button', { name: 'Aceptar e iniciar' }).click();
     await expect(page.getByRole('timer')).toBeVisible();
-    await hablar(page, 8, 'El candidato ya está en la pregunta. El cronómetro sale del tiempo que definió el administrador.');
+    await hablar(page, 3, 'El candidato ya está en la pregunta. El cronómetro sale del tiempo que definió el administrador.');
 
+    await expect(page.locator('.monaco-editor .view-lines')).toContainText('public class Main');
+    await ritmoRapido(async () => {
+      await elegirLenguaje(page, 'JavaScript');
+      await expect(page.locator('.monaco-editor .view-lines')).toContainText('function solution');
+      await page.waitForTimeout(1_000);
+    });
     await elegirLenguaje(page, 'Python');
     await reemplazarPalabra(page, 'pass', "return '0'");
     await ejecutarHasta(page, 'Fallido');
-    await hablar(page, 12, 'Ese código corre en el sandbox y el caso visible no coincide: queda fallido.');
+    await hablar(page, 4, 'Ese código corre en el sandbox y el caso visible no coincide: queda fallido.');
 
     await reemplazarLinea(page, "return '0'", RESPUESTA);
     await ejecutarHasta(page, 'Aprobado');
-    await hablar(page, 16, 'La solución correcta aprueba el caso visible. El caso oculto no se muestra. No se envía, para poder borrar la evaluación al terminar.');
-    console.log('\nLISTO. Se borra la evaluación y se desactiva el candidato.\n');
+    await enviarHasta(page, 'Puntaje obtenido: 20');
+    await expect(page.getByText('Respondida')).toBeVisible();
+    await expect(page.getByText('20 / 20')).toBeVisible();
+    await expect(page.getByText('Puntaje acumulado: 20')).toBeVisible();
+    await page.getByText('Puntaje acumulado: 20').scrollIntoViewIfNeeded();
+    await hablar(page, 3, 'La respuesta quedó enviada. La pregunta pasa a Respondida y el puntaje sube a 20.');
+
+    await page.getByRole('button', { name: 'Finalizar assessment' }).click();
+    await expect(page).toHaveURL(/\/resultados$/);
+    await expect(page.getByRole('heading', { name: `Resultados: ${nombre}` })).toBeVisible();
+    await expect(page.getByText('20 / 20').first()).toBeVisible();
+    const filaSuma = page.getByRole('row', { name: /1\. Suma/ });
+    await expect(filaSuma).toContainText('Respondida');
+    await expect(filaSuma).toContainText('Sí');
+    await expect(filaSuma).toContainText('2 / 2');
+    await filaSuma.scrollIntoViewIfNeeded();
+    await hablar(page, 4, 'El candidato finalizó. Aquí ve su puntaje, que Suma quedó correcta y el tiempo que usó.');
+
+    await cerrarSesion(page);
+    await ingresar(page, admin.correo, admin.clave);
+    await expect(page).toHaveURL(/\/administracion$/);
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Resultados', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Resultados', exact: true })).toBeVisible();
+    await hablar(page, 3, 'El administrador abre Resultados y ve el listado general de quienes ya presentaron.');
+
+    await expect(page.locator('#filtro-assessment option', { hasText: nombre })).toHaveCount(1);
+    await page.locator('#filtro-assessment').selectOption({ label: nombre });
+    const fila = page.getByRole('row', { name: nombre });
+    await expect(fila).toContainText('Candidato demo');
+    await expect(fila).toContainText('Finalizada');
+    await expect(fila).toContainText('20 / 20');
+    await expect(page.locator('tbody tr')).toHaveCount(1);
+    await fila.getByRole('button', { name: 'Ver detalle del resultado de Candidato demo' }).click();
+    await expect(page.getByRole('heading', { name: 'Detalle del resultado' })).toBeVisible();
+    const detalleSuma = page.getByRole('row', { name: /Suma/ });
+    await expect(detalleSuma).toContainText('Python');
+    await expect(detalleSuma).toContainText('2 / 2');
+    await expect(detalleSuma).toContainText('20 / 20');
+    await page.getByRole('button', { name: 'Ver código de Suma' }).click();
+    await expect(page.getByRole('heading', { name: 'Código del envío' })).toBeVisible();
+    await expect(page.locator('.monaco-editor .view-lines')).toContainText('entrada.split()', { timeout: 30_000 });
+    await page.locator('.monaco-editor').scrollIntoViewIfNeeded();
+    await hablar(
+      page,
+      4,
+      'Filtra esta evaluación, abre el detalle y ve el código de Python que el candidato envió. La pantalla se queda aquí antes de cerrar.',
+    );
+    console.log('\nLISTO. Se vieron los resultados del candidato y los del administrador. La evaluación queda inactiva.\n');
   } finally {
     if (tokenAdmin !== '') await limpiar(page, tokenAdmin, pendiente);
   }
 });
+
+/** Muestra cada opción de la pregunta y deja una sola, lista para guardar. El mouse ya va rápido. */
+async function recorrerOpciones(page: Page): Promise<void> {
+  await page.locator('#lenguaje-1').click();
+  const java = page.locator('#plantilla-1');
+  await expect(java).toHaveValue(/public class Main/);
+  await java.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+
+  await java.fill('// cambiado');
+  await expect(java).toHaveValue('// cambiado');
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Restablecer plantilla' }).click();
+  await expect(java).toHaveValue(/public class Main/);
+  await page.waitForTimeout(900);
+
+  await page.locator('#lenguaje-2').click();
+  await page.locator('#pestana-2').click();
+  const javascript = page.locator('#plantilla-2');
+  await expect(javascript).toHaveValue(/function solution/);
+  await javascript.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+
+  await page.locator('#lenguaje-3').click();
+  await page.locator('#pestana-3').click();
+  const python = page.locator('#plantilla-3');
+  await expect(python).toHaveValue(/import sys/);
+  await python.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(900);
+
+  const casoVisible = page.getByRole('button', { name: 'Caso visible' });
+  const casoOculto = page.getByRole('button', { name: 'Caso oculto' });
+  await casoVisible.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(700);
+  await casoOculto.click();
+  await expect(page.getByRole('switch', { name: 'Oculto' })).toBeChecked();
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Quitar caso 1' }).click();
+  await expect(casoVisible).toBeVisible();
+  await casoVisible.click();
+  await page.getByRole('button', { name: 'Agregar caso' }).click();
+  await page.getByRole('textbox', { name: 'Entrada del caso 1' }).fill('2 3');
+  await page.getByRole('textbox', { name: 'Salida esperada del caso 1' }).fill('5');
+  await page.getByRole('textbox', { name: 'Entrada del caso 2' }).fill('10 20');
+  await page.getByRole('textbox', { name: 'Salida esperada del caso 2' }).fill('30');
+  await marcarOculto(page, 1);
+  await expect(page.getByRole('switch', { name: 'Oculto' }).nth(0)).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Oculto' }).nth(1)).toBeChecked();
+  await expect(page.getByText('La pregunta está completa.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Duplicar pregunta 1' }).click();
+  await expect(page.locator('button.seleccionar', { hasText: 'Pregunta 2' })).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.getByRole('button', { name: 'Bajar pregunta 1' }).click();
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Subir pregunta 2' }).click();
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Eliminar pregunta 2' }).click();
+  const dialogo = page.getByRole('dialog');
+  await expect(dialogo).toBeVisible();
+  await page.waitForTimeout(800);
+  await dialogo.getByRole('button', { name: 'Eliminar pregunta', exact: true }).click();
+  await expect(page.locator('button.seleccionar', { hasText: 'Pregunta 2' })).toHaveCount(0);
+  await expect(page.getByText('La pregunta está completa.')).toBeVisible();
+}
 
 /** La imagen de Docker no trae el depurador de Angular. Un doble clic marca la palabra y el texto la sustituye. */
 async function reemplazarPalabra(page: Page, palabra: string, por: string): Promise<void> {

@@ -13,7 +13,7 @@ Definí en la terminal `KATA_ADMIN_CORREO` y `KATA_ADMIN_CLAVE`. No las escribas
 
 ## Demo de la presentación
 
-Dura cerca de 2 minutos y medio. Entra como administrador, registra un candidato, crea una evaluación de suma, se la asigna y la resuelve en el sandbox: primero falla y después aprueba. No envía la respuesta. Al terminar borra la evaluación y deja al candidato inactivo, para poder repetirla.
+Dura cerca de 2 minutos y medio. Entra como administrador, registra un candidato y crea una evaluación de suma. Al armar la pregunta recorre Java, JavaScript y Python, la plantilla de cada uno, el caso visible, el caso oculto y las acciones de la lista; en ese tramo el mouse va más rápido. Después se la asigna y, en el examen, solo ejecuta Python: primero falla, después aprueba y entonces envía. El candidato finaliza y ve sus resultados. El administrador vuelve a entrar, abre el listado general, filtra esa evaluación y mira el código enviado. Esa pantalla se queda un momento antes de cerrar el navegador. Como ya hay un envío, la evaluación no se borra: queda inactiva, igual que el candidato, para poder repetirla.
 
 ```bash
 npm run demo

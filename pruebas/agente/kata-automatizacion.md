@@ -16,7 +16,7 @@ Hay un solo proyecto de Playwright, no un script por historia. La copia de traba
 1. Lee `casos.json` y el YAML de historias. El Gherkin no se reescribe.
 2. `npm run evidencia` recorre Release 1 y Release 2 en una sola pasada, con la ventana visible. No incluye la demo ni la toma del tiempo, salvo que se pidan con su variable.
 3. `e2e/tiempo.spec.ts` solo corre con `KATA_TOMA=tiempo`. Sirve para una evaluación de 2 minutos, que es un límite válido.
-4. `npm run demo` solo corre con `KATA_DEMO=1` y abre `http://127.0.0.1:4300`, la aplicación de Docker. No pulsa Enviar: un envío impide borrar la evaluación. Al terminar borra la evaluación y desactiva al candidato.
+4. `npm run demo` solo corre con `KATA_DEMO=1` y abre `http://127.0.0.1:4300`, la aplicación de Docker. Al crear la pregunta recorre los tres lenguajes, sus plantillas, el caso visible, el caso oculto y las acciones de la lista, con el mouse más rápido. En el examen solo ejecuta Python. Después de aprobar, pulsa Enviar para que la pregunta quede Respondida y el puntaje deje el cero. El candidato finaliza y ve sus resultados. El administrador abre el listado general, el detalle y el código enviado, y ahí se queda antes de cerrar. Un envío impide borrar la evaluación: queda inactiva, y el candidato también.
 5. Antes de escribir un selector, mira la pantalla en el código del frontend.
 
 ## Ritmo

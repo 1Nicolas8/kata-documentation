@@ -56,7 +56,7 @@ function pausaActiva(): boolean {
 
 /** La demo se queda en cada clic para que se vea dónde cae. La evidencia conserva el ritmo corto. */
 function demoras(): { paso: number; trasClic: number; trasPagina: number; tecla: number } {
-  if (process.env.KATA_DEMO === '1') {
+  if (process.env.KATA_DEMO === '1' && process.env.KATA_DEMO_RITMO !== 'rapido') {
     return { paso: 36, trasClic: 800, trasPagina: 1_000, tecla: 40 };
   }
   return {
@@ -167,6 +167,18 @@ export async function prepararRecorrido(page: Page): Promise<void> {
       await this.pressSequentially(valor, { delay: demoras().tecla, timeout: opciones.timeout });
     }
   };
+}
+
+/** Durante el recorrido de opciones el puntero sigue viéndose, pero no se queda en cada clic. */
+export async function ritmoRapido<T>(accion: () => Promise<T>): Promise<T> {
+  const previo = process.env.KATA_DEMO_RITMO;
+  process.env.KATA_DEMO_RITMO = 'rapido';
+  try {
+    return await accion();
+  } finally {
+    if (previo === undefined) delete process.env.KATA_DEMO_RITMO;
+    else process.env.KATA_DEMO_RITMO = previo;
+  }
 }
 
 export function credencialesAdmin(): { correo: string; clave: string } {
