@@ -48,13 +48,13 @@ Las historias, con sus escenarios y reglas de negocio, están en [`historias-de-
 
 ![Arquitectura local](arquitectura/arquitectura-local.png)
 
-El frontend (Nginx) sirve Angular y reenvía `/api/` al backend. El backend ejecuta el código de los candidatos en contenedores efímeros lanzados con el socket de Docker del anfitrión. La base de datos PostgreSQL se prepara con Flyway antes de que el backend arranque.
+El frontend (Nginx) sirve Angular y reenvía `/api/` al backend. El backend ejecuta el código de los candidatos en contenedores efímeros lanzados con el socket de Docker del anfitrión, de forma directa y síncrona: **no hay colas ni workers en local**. La base de datos PostgreSQL se prepara con Flyway antes de que el backend arranque. La grabación de la sesión usa PostHog, un servicio externo opcional.
 
-**AWS (propuesta)** — evolución con el motor de ejecución separado, no desplegada.
+**AWS (propuesta)** — evolución con el motor de ejecución separado. Es una propuesta validada con Terraform, **no desplegada ni implementada en el código**.
 
 ![Arquitectura en AWS](arquitectura/arquitectura-aws.png)
 
-CloudFront es la única entrada: sirve el frontend desde S3 y reenvía `/api/*` a la API en EC2. Los workers de ejecución consumen colas SQS y lanzan los contenedores; RDS PostgreSQL queda en subredes privadas. Secrets Manager guarda las credenciales y la llave de los tokens.
+CloudFront es la única entrada: sirve el frontend desde S3 y reenvía `/api/*` a la API en EC2. En esta propuesta, los workers de ejecución consumirían colas SQS y lanzarían los contenedores, en lugar de que lo haga la API como en local; RDS PostgreSQL queda en subredes privadas. Secrets Manager guarda las credenciales y la llave de los tokens.
 
 **Modelo de datos**
 
