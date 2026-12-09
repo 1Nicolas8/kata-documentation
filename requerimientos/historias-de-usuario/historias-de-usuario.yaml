@@ -78,7 +78,7 @@ releases:
             scenarios:
               - name: Creación de assessment
                 given: Dado que el administrador se encuentra en la funcionalidad de creación de assessments
-                when: Cuando registra el nombre, la descripción, el tiempo límite en minutos y la cantidad de preguntas y confirma
+                when: Cuando registra el nombre, la descripción y el tiempo límite en minutos y confirma
                 then: Entonces el sistema crea el assessment y lo deja disponible para registrar sus preguntas
               - name: Campos obligatorios
                 given: Dado que el administrador está diligenciando el formulario de creación de assessment
@@ -86,12 +86,12 @@ releases:
                 then: Entonces el sistema informa las validaciones correspondientes e impide la creación
               - name: Valores numéricos inválidos
                 given: Dado que el administrador está diligenciando el formulario de creación de assessment
-                when: Cuando ingresa un tiempo límite o una cantidad de preguntas menor o igual a cero
+                when: Cuando ingresa un tiempo límite menor o igual a cero
                 then: Entonces el sistema informa el error correspondiente e impide la creación
               - name: Listado de assessments
                 given: Dado que existen assessments registrados
                 when: Cuando el administrador ingresa a la sección de assessments
-                then: Entonces el sistema muestra cada assessment con su nombre, tiempo límite, cantidad de preguntas definida y cantidad de preguntas registradas
+                then: Entonces el sistema muestra cada assessment con su nombre, tiempo límite y cantidad de preguntas
               - name: Creación completa del assessment
                 given: Dado que el administrador completó los datos básicos, las preguntas y sus casos de prueba
                 when: Cuando confirma el guardado
@@ -103,7 +103,7 @@ releases:
             reason: Para evaluar las habilidades técnicas de los candidatos
             scenarios:
               - name: Creación de pregunta
-                given: Dado que existe un assessment con preguntas pendientes por registrar
+                given: Dado que el administrador se encuentra en el paso de preguntas del asistente de creación
                 when: Cuando el administrador registra el título, la descripción, los lenguajes permitidos y el puntaje y confirma
                 then: Entonces el sistema crea la pregunta asociada al assessment
               - name: Campos obligatorios
@@ -114,10 +114,6 @@ releases:
                 given: Dado que el administrador está diligenciando el formulario de creación de pregunta
                 when: Cuando ingresa un puntaje menor o igual a cero
                 then: Entonces el sistema informa el error correspondiente e impide la creación
-              - name: Límite de preguntas
-                given: Dado que el assessment ya tiene registrada la cantidad de preguntas definida
-                when: Cuando el administrador intenta agregar otra pregunta
-                then: Entonces el sistema informa que se alcanzó la cantidad definida e impide la creación
               - name: Plantilla de código por lenguaje
                 given: Dado que el administrador está registrando una pregunta con uno o más lenguajes permitidos
                 when: Cuando define el código inicial de un lenguaje
@@ -345,20 +341,16 @@ releases:
             scenarios:
               - name: Edición de assessment
                 given: Dado que existe un assessment sin envíos registrados
-                when: Cuando el administrador modifica su información y guarda los cambios
-                then: Entonces el sistema actualiza el assessment correctamente
+                when: Cuando el administrador lo edita con el mismo asistente de tres pasos de la creación (datos del assessment, preguntas y casos de prueba) y guarda los cambios
+                then: Entonces el sistema actualiza el assessment completo de forma atómica y la cantidad de preguntas queda igual al número de preguntas registradas
               - name: Validación de datos
                 given: Dado que el administrador está editando un assessment
-                when: Cuando omite un campo obligatorio o ingresa un valor numérico menor o igual a cero
+                when: Cuando omite un campo obligatorio, ingresa un valor numérico menor o igual a cero o deja una pregunta incompleta
                 then: Entonces el sistema informa las validaciones correspondientes e impide guardar
-              - name: Cantidad de preguntas inferior a las registradas
-                given: Dado que el assessment tiene preguntas registradas
-                when: Cuando el administrador define una cantidad de preguntas menor a las ya registradas
-                then: Entonces el sistema informa la inconsistencia e impide guardar
               - name: Assessment con envíos
                 given: Dado que algún candidato ya envió respuestas en el assessment
-                when: Cuando el administrador intenta modificar el tiempo límite o la cantidad de preguntas
-                then: Entonces el sistema impide el cambio y solo permite editar el nombre y la descripción
+                when: Cuando el administrador abre su edición
+                then: Entonces el sistema solo permite editar el nombre y la descripción y muestra el tiempo límite, las preguntas y los casos de prueba en solo lectura
 
           - id: HU-R2-002
             role: Como administrador
@@ -389,15 +381,15 @@ releases:
             scenarios:
               - name: Edición de pregunta
                 given: Dado que existe una pregunta en un assessment sin envíos
-                when: Cuando el administrador modifica su información y guarda los cambios
+                when: Cuando el administrador modifica su información desde el asistente de edición del assessment y guarda los cambios
                 then: Entonces el sistema actualiza la pregunta correctamente
               - name: Edición de casos de prueba
                 given: Dado que existe una pregunta en un assessment sin envíos
-                when: Cuando el administrador agrega, modifica o elimina sus casos de prueba
+                when: Cuando el administrador agrega, modifica o elimina sus casos de prueba desde el asistente de edición del assessment
                 then: Entonces el sistema actualiza los casos de prueba de la pregunta
               - name: Eliminación de pregunta
                 given: Dado que existe una pregunta en un assessment sin envíos
-                when: Cuando el administrador confirma su eliminación
+                when: Cuando el administrador la elimina desde el asistente de edición del assessment y guarda los cambios
                 then: Entonces el sistema elimina la pregunta junto con sus casos de prueba
               - name: Pregunta en assessment con envíos
                 given: Dado que el assessment de la pregunta tiene envíos registrados
