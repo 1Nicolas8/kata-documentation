@@ -30,6 +30,7 @@ Requiere Docker. Resumen; el detalle está en el [README del entorno local](http
 ## Alcance
 
 - **Release 1 y Release 2:** implementados.
+- **Extra, fuera de las historias: grabación de la sesión:** el candidato debe aceptar un aviso antes de iniciar y su sesión se graba con PostHog. Es opcional: se activa con las variables `POSTHOG_HOST` y `POSTHOG_TOKEN` del backend; sin ellas la evaluación funciona igual, sin grabar. Ver el [README del entorno local](https://github.com/1Nicolas8/kata-iac/blob/main/local/README.md).
 - **Release 3** («Lenguajes plus»: TypeScript y COBOL): en backlog.
 - **Nube:** el despliegue en AWS es una propuesta validada con `terraform validate`, no desplegada. El alcance es el entorno local.
 
