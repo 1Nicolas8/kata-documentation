@@ -1,16 +1,18 @@
 ---
 name: kata-qa
-description: "Trigger: /kata-qa, generar casos de prueba, Excel de evidencia por historia. Orquesta el flujo de QA de la Plataforma de Evaluación Técnica: casos en Gherkin, libros Excel por historia, resultados y revisión."
-argument-hint: '[fase: leer|casos|excel|resultados|revisar|estado]'
+description: "Trigger: /kata-qa, generar casos de prueba, Excel de evidencia por historia. Orquesta el flujo de QA de la Plataforma de Evaluación Técnica: casos, recorrido de pantalla, video con el pie del caso, libros y revisión."
+argument-hint: '[fase: leer|casos|excel|script|grabar|post|resultados|revisar|estado]'
 metadata:
-  version: "1.1"
+  version: "1.2"
 ---
 
 Copia publicada para quien clone este repositorio. Explica cómo se arman los casos y los libros. La campaña se ejecuta desde la raíz de `kata-documentation`.
 
 ## Contrato de activación
 
-Se carga cuando el usuario ejecuta `/kata-qa` o pide generar casos de prueba, los libros Excel de evidencia o revisar la cobertura. Corre en el hilo principal: delega en `kata-analista` y `kata-revisor`, que no pueden crear otros agentes.
+Se carga cuando el usuario ejecuta `/kata-qa` o pide el flujo de pruebas de punta a punta. Corre en el hilo principal y reparte el trabajo. Los agentes a los que delega no pueden crear otros agentes.
+
+`grabar` se queda en el hilo principal: usa la pantalla de quien presenta y pide permiso de grabación. No se delega.
 
 ## Reglas
 
@@ -44,11 +46,14 @@ El libro de una historia se genera solo cuando todos sus escenarios tienen caso 
 |---|---|---|---|
 | leer | hilo principal | resumen de historias y escenarios | — |
 | casos | `sincronizar` + `kata-analista` | `casos.json` | G1: el usuario aprueba los casos |
-| excel | `excel` | libros de las historias con diseño completo y libro de cobertura | — |
-| resultados | hilo principal | resultado real, observaciones y evidencia por caso | G2: el usuario revisa los resultados |
+| excel | hilo principal | libros con el diseño y libro de cobertura | — |
+| script | `kata-automatizacion` | recorrido en `pruebas/automatizacion/` | — |
+| grabar | hilo principal | tomas de toda la pantalla | — |
+| post | `kata-evidencia` | video con el pie del caso y capturas | — |
+| resultados | `kata-evidencia` | resultado real y libros regenerados | G2: el usuario revisa los resultados |
 | revisar | `kata-revisor` | informe de cobertura y evidencia | — |
 
-La fase `resultados` se habilita cuando existan pruebas ejecutables (Vitest en el backend y en el frontend, y el recorrido de pantalla en `pruebas/automatizacion/`). Registra el resultado real leyendo los reportes de ejecución, nunca por suposición.
+`resultados` solo anota lo que una prueba ejecutó o lo que se vio en la pantalla. No se supone el resultado. Las pruebas de unidad del backend y del frontend cuentan cuando su reporte existe. El recorrido de pantalla está en `pruebas/automatizacion/`.
 
 ## Comandos
 
@@ -72,8 +77,11 @@ Opciones: `--historias`, `--casos`, `--salida` (directorio), `--raiz` (para reso
 1. `leer`: leer el YAML y resumir historias y escenarios por release.
 2. `casos`: ejecutar `sincronizar`, delegar en `kata-analista` la redacción de Pre-Condiciones, Datos y Resultado Esperado, ejecutar `validar` y mostrar el resumen. Detenerse en G1.
 3. `excel`: ejecutar `validar` y `excel`. Informar los libros generados y los avisos pendientes.
-4. `resultados`: tomar los reportes de ejecución, completar `resultado` de cada caso y volver a ejecutar `validar` y `excel`. Detenerse en G2.
-5. `revisar`: delegar en `kata-revisor` y corregir lo que confirme.
+4. `script`: delegar en `kata-automatizacion`. El recorrido de evidencia, la toma del tiempo y la demo son comandos distintos.
+5. `grabar`: en el hilo principal, grabar toda la pantalla mientras corre el recorrido. No pisar una toma que ya salió bien.
+6. `post`: delegar en `kata-evidencia` para unir las tomas, poner el pie `TC-NNN · escenario` sobre el Dock y sacar las capturas.
+7. `resultados`: el mismo agente escribe el resultado real y regenera los libros. Detenerse en G2.
+8. `revisar`: delegar en `kata-revisor` y corregir lo que confirme.
 
 ## Contrato de salida
 
@@ -83,4 +91,7 @@ Después de cada fase: fase, estado, archivos modificados y siguiente paso o pre
 
 - `casos.schema.json`: esquema de `casos.json`.
 - `generar_excel.py`: sincronización, validación y generación de los libros.
-- `kata-analista.md` y `kata-revisor.md`: instrucciones de quien redacta el diseño y de quien revisa la cobertura.
+- `kata-analista.md`: redacta el diseño de cada caso.
+- `kata-automatizacion.md`: recorrido de pantalla.
+- `kata-evidencia.md`: video con el pie del caso, capturas y resultado real.
+- `kata-revisor.md`: revisa cobertura y evidencia, sin editar.
