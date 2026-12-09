@@ -92,6 +92,10 @@ releases:
                 given: Dado que existen assessments registrados
                 when: Cuando el administrador ingresa a la sección de assessments
                 then: Entonces el sistema muestra cada assessment con su nombre, tiempo límite, cantidad de preguntas definida y cantidad de preguntas registradas
+              - name: Creación completa del assessment
+                given: Dado que el administrador completó los datos básicos, las preguntas y sus casos de prueba
+                when: Cuando confirma el guardado
+                then: Entonces el sistema crea el assessment completo en una sola operación y queda disponible para asignarlo
 
           - id: HU-R1-005
             role: Como administrador
@@ -114,6 +118,10 @@ releases:
                 given: Dado que el assessment ya tiene registrada la cantidad de preguntas definida
                 when: Cuando el administrador intenta agregar otra pregunta
                 then: Entonces el sistema informa que se alcanzó la cantidad definida e impide la creación
+              - name: Plantilla de código por lenguaje
+                given: Dado que el administrador está registrando una pregunta con uno o más lenguajes permitidos
+                when: Cuando define el código inicial de un lenguaje
+                then: Entonces el sistema guarda esa plantilla y la entrega al candidato como punto de partida de la pregunta en ese lenguaje
 
           - id: HU-R1-006
             role: Como administrador
@@ -223,7 +231,7 @@ releases:
               - name: Selección de lenguaje
                 given: Dado que el candidato abre una pregunta
                 when: Cuando despliega el selector de lenguaje
-                then: Entonces el sistema muestra únicamente los lenguajes permitidos para la pregunta y carga una plantilla inicial del lenguaje elegido
+                then: Entonces el sistema muestra únicamente los lenguajes permitidos para la pregunta y carga la plantilla inicial que definió el administrador para el lenguaje elegido, o una plantilla base del lenguaje si no definió ninguna
               - name: Ejecución exitosa
                 given: Dado que el candidato escribió una solución que compila
                 when: Cuando selecciona la opción de ejecutar
@@ -475,7 +483,7 @@ releases:
                 then: Entonces el sistema indica que la pregunta no tiene envíos
 
   - id: R3
-    name: "Release 3: Lenguajes plus"
+    name: "Backlog: Lenguajes plus"
     groups:
       - name: Lenguajes adicionales
         stories:
@@ -543,7 +551,7 @@ business_rules:
   - id: RN-006
     text: El tiempo del assessment se calcula en el servidor a partir de la hora de inicio registrada.
   - id: RN-007
-    text: Una pregunta puede permitir uno o varios lenguajes. Release 1 soporta Java, JavaScript (Node.js) y Python; Release 3 agrega TypeScript y COBOL.
+    text: Una pregunta puede permitir uno o varios lenguajes. Release 1 soporta Java, JavaScript (Node.js) y Python; TypeScript y COBOL quedan en el backlog.
   - id: RN-008
     text: Un assessment con envíos registrados no puede eliminarse; se desactiva y sus resultados se conservan.
   - id: RN-009
