@@ -4,3 +4,7 @@
 .env.*
 !.env.example
 ~$*
+pruebas/automatizacion/node_modules/
+pruebas/automatizacion/test-results/
+pruebas/automatizacion/playwright-report/
+pruebas/automatizacion/.demo-pendiente.json

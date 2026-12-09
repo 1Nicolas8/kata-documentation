@@ -1,0 +1,11 @@
+{
+  "name": "kata-qa-playwright",
+  "private": true,
+  "scripts": {
+    "evidencia": "playwright test --headed --workers=1",
+    "demo": "env -u KATA_PAUSA -u KATA_HEADLESS -u KATA_MUESTRA KATA_URL=http://127.0.0.1:4300 KATA_DEMO=1 playwright test e2e/demo.spec.ts --headed --workers=1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

@@ -73,7 +73,9 @@ El contrato OpenAPI está en [`api/openapi.yaml`](api/openapi.yaml). Con el back
 - Cobertura aproximada: backend 98 % (con las pruebas de integración) y frontend 99 %.
 - Pruebas unitarias con Vitest, pruebas de integración contra PostgreSQL real y contra el sandbox de Docker, y pruebas de contrato que verifican la API contra el documento OpenAPI.
 - SonarQube con quality gate en el flujo de calidad de GitHub Actions de backend y frontend.
-- Los casos de prueba por historia y el resumen de cobertura están en [`pruebas/`](pruebas/casos-de-prueba/).
+- Los casos de prueba por historia y el resumen de cobertura están en [`pruebas/casos-de-prueba/`](pruebas/casos-de-prueba/).
+- El agente que arma esos casos y los libros está en [`pruebas/agente/`](pruebas/agente/). Ahí se lee cómo se construyó.
+- La demo de la presentación y el recorrido de pantalla están en [`pruebas/automatizacion/`](pruebas/automatizacion/).
 
 ## Tecnologías
 
@@ -92,6 +94,8 @@ arquitectura/
   arquitectura.drawio         Fuente editable de los diagramas
 base-de-datos/                Modelo de datos (PNG y drawio)
 pruebas/casos-de-prueba/      Casos por historia y cobertura
+pruebas/agente/               Agente que arma los casos y los libros
+pruebas/automatizacion/       Demo y recorrido de pantalla con Playwright
 requerimientos/
   casos-de-uso/               Diagrama de casos de uso
   historias-de-usuario/       Historias y reglas de negocio (YAML y PDF)

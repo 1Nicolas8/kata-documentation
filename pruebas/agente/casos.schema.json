@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Casos de prueba",
+  "type": "object",
+  "required": [
+    "version",
+    "ambiente",
+    "casos"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "ambiente": {
+      "type": "string",
+      "description": "Ambiente por defecto de los casos nuevos: local, qa o prod."
+    },
+    "casos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "release",
+          "historia",
+          "numeroEscenario",
+          "escenario",
+          "gherkin",
+          "resultado"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^TC-[0-9]{3,}$",
+            "description": "Se asigna una vez y no se renumera."
+          },
+          "release": {
+            "type": "string",
+            "description": "Ejemplo: R1."
+          },
+          "historia": {
+            "type": "string",
+            "description": "Ejemplo: HU-R1-011."
+          },
+          "numeroEscenario": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "escenario": {
+            "type": "string",
+            "description": "Nombre del escenario en la historia. Junto con la historia, enlaza el caso con su origen."
+          },
+          "gherkin": {
+            "type": "string",
+            "description": "Escenario completo (Dado…, Cuando…, Entonces…) tal como está en la historia. Se refresca al sincronizar; no se edita a mano."
+          },
+          "precondiciones": {
+            "type": "string",
+            "description": "Columna Pre-Condiciones. La redacta el analista."
+          },
+          "datos": {
+            "type": "string",
+            "description": "Columna Datos. La redacta el analista; puede quedar vacía si el caso no requiere datos."
+          },
+          "esperado": {
+            "type": "string",
+            "description": "Columna Resultado Esperado. La redacta el analista."
+          },
+          "resultado": {
+            "type": "object",
+            "required": [
+              "estado",
+              "real",
+              "observaciones",
+              "ambiente",
+              "evidencia",
+              "prueba"
+            ],
+            "properties": {
+              "estado": {
+                "enum": [
+                  "APROBADO",
+                  "FALLIDO",
+                  "PENDIENTE",
+                  "BLOQUEADO",
+                  "NO_EJECUTADO"
+                ],
+                "description": "APROBADO y FALLIDO exigen resultado real y evidencia o prueba asociada. PENDIENTE: incluido en una ejecución planificada que aún no corrió. NO_EJECUTADO: no se corrió en ninguna ejecución."
+              },
+              "real": {
+                "type": "string"
+              },
+              "observaciones": {
+                "type": "string"
+              },
+              "ambiente": {
+                "type": "string"
+              },
+              "evidencia": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "tipo",
+                    "archivo"
+                  ],
+                  "properties": {
+                    "tipo": {
+                      "type": "string",
+                      "description": "captura, video o registro."
+                    },
+                    "archivo": {
+                      "type": "string",
+                      "description": "Ruta relativa a kata-documentation."
+                    },
+                    "descripcion": {
+                      "type": "string"
+                    },
+                    "marca": {
+                      "type": "object",
+                      "description": "Recuadro rojo sobre la captura, en píxeles del archivo.",
+                      "required": ["x", "y", "ancho", "alto"],
+                      "properties": {
+                        "x": { "type": "number" },
+                        "y": { "type": "number" },
+                        "ancho": { "type": "number" },
+                        "alto": { "type": "number" }
+                      }
+                    }
+                  }
+                }
+              },
+              "prueba": {
+                "type": "object",
+                "required": [
+                  "archivo",
+                  "nombre"
+                ],
+                "properties": {
+                  "archivo": {
+                    "type": "string",
+                    "description": "Archivo de la prueba automatizada."
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "description": "Nombre de la prueba, con el formato 'HU-R1-011 · Escenario'."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
