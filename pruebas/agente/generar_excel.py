@@ -402,7 +402,7 @@ def libro_cobertura(escenarios: list[dict], datos: dict, salida: Path) -> Path:
     fila = 4
     for escenario in escenarios:
         casos = sorted(por_clave.get(clave(escenario["historia"], escenario["nombre"]), []), key=lambda c: c["id"])
-        relativo = f"{escenario['release']}/{escenario['historia']}/{escenario['historia']}.xlsx"
+        relativo = f"{escenario['release']}/{escenario['historia']}.xlsx"
         hay_libro = (salida / relativo).is_file()
         for caso in casos or [None]:
             if caso:
@@ -669,7 +669,7 @@ def excel(args: argparse.Namespace) -> int:
                 hoja_evidencia(libro, caso, args.raiz)
         libro.properties.creator = args.autor
         libro.properties.lastModifiedBy = args.autor
-        destino = args.salida / casos[0]["release"] / historia / f"{historia}.xlsx"
+        destino = args.salida / casos[0]["release"] / f"{historia}.xlsx"
         destino.parent.mkdir(parents=True, exist_ok=True)
         libro.save(destino)
         anotar_marcas(destino, casos, args.raiz)

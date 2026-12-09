@@ -29,7 +29,7 @@ Se carga cuando el usuario ejecuta `/kata-qa` o pide el flujo de pruebas de punt
 
 ## Libros Excel
 
-Un libro por historia, en `pruebas/casos-de-prueba/<release>/<HU>/<HU>.xlsx`, con el formato de evidencia del proyecto:
+Un libro por historia, directo en `pruebas/casos-de-prueba/<release>/<HU>.xlsx`, con el formato de evidencia del proyecto:
 
 1. **Hoja "Casos de Pruebas":** banner con el ID de la historia y el título CASOS DE PRUEBA; franja **DISEÑO** (Id Prueba, Caso de prueba Gherkin, Datos, Resultado Esperado, Pre-Condiciones) y franja **EJECUCION** (Resultado Real, Observaciones). Una fila por caso.
 2. **Una hoja por caso con evidencia**, con el ID del caso como nombre y las capturas apiladas. El ID del caso, en la primera hoja, enlaza a ella.
